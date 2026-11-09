@@ -1,0 +1,35 @@
+image: ubuntu:24.04
+
+stages:
+  - compile
+  - test
+
+before_script:
+  - export DEBIAN_FRONTEND=noninteractive
+  - export TZ=Europe/Moscow
+  - apt-get -y update
+  - apt-get -y install g++ cmake make git python3-pip
+  - pip3 install --break-system-packages gcovr
+
+build-code:
+  stage: compile
+  script:
+    - cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
+    - cmake --build build -j
+  artifacts:
+    paths:
+      - build/
+
+test-all:
+  stage: test
+  needs: [build-code]
+  script:
+    - ctest --test-dir build --output-on-failure
+    - ./build/sos_rescue data/ships.txt
+    - mkdir -p coverage
+    - gcovr -r . --filter 'sos\.cpp' --txt --print-summary --xml coverage/coverage.xml --html-details coverage/index.html --fail-under-line 95
+  coverage: '/^lines:\s+(\d+\.\d+)%/'
+  artifacts:
+    when: always
+    paths:
+      - coverage/

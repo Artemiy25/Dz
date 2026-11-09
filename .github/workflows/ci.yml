@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-test-coverage:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python (for gcovr)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++
+          pip install gcovr
+
+      - name: Configure (with coverage)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Run tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Run application on sample data
+        run: ./build/sos_rescue data/ships.txt
+
+      - name: Coverage report (fail if < 95%)
+        run: |
+          mkdir -p coverage
+          gcovr -r . \
+            --filter 'sos\.cpp' \
+            --txt --print-summary \
+            --xml coverage/coverage.xml \
+            --html-details coverage/index.html \
+            --fail-under-line 95
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/

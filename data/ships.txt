@@ -1,0 +1,9 @@
+# id;name;latitude;longitude;status(OK|SOS)
+273100001;Svyatitel Nikolay;59.90;24.50;SOS
+273100002;Kapitan Khlebnikov;59.95;24.70;OK
+273100003;Admiral Makarov;60.10;25.30;OK
+273100004;Baltika;59.70;24.00;OK
+273100005;Neva;59.92;24.48;OK
+273100006;Kronshtadt;60.00;29.70;OK
+273100007;Sever;58.50;21.00;OK
+273100008;Spasatel Karev;59.50;23.20;OK
